@@ -1,5 +1,6 @@
 package com.ctrlzz14.durak.model;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -85,6 +86,18 @@ public final class Card {
     @Override
     public String toString() {
         return rank.shortName() + suit.symbol();
+    }
+
+    /**
+     * Возвращает название карты словами, например {@code "6 червей"}.
+     *
+     * <p>Такое представление не зависит от поддержки графических символов
+     * терминалом: вместо значков мастей используются их русские названия.</p>
+     *
+     * @return название карты
+     */
+    public String displayName() {
+        return rank.shortName() + " " + suit.russianNameGenitive().toLowerCase(Locale.ROOT);
     }
 
     /**

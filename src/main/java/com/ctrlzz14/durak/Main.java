@@ -1,6 +1,7 @@
 package com.ctrlzz14.durak;
 
 import com.ctrlzz14.durak.bot.SimpleBotStrategy;
+import com.ctrlzz14.durak.cli.ConsoleEncoding;
 import com.ctrlzz14.durak.cli.ConsoleGame;
 import com.ctrlzz14.durak.cli.ConsoleIO;
 import com.ctrlzz14.durak.cli.ConsoleInput;
@@ -13,7 +14,6 @@ import com.ctrlzz14.durak.strategy.PlayerStrategy;
 
 import java.io.BufferedReader;
 import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,8 +36,10 @@ public final class Main {
      * @param args аргументы командной строки
      */
     public static void main(String[] args) {
-        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
-        PrintStream err = new PrintStream(System.err, true, StandardCharsets.UTF_8);
+        ConsoleEncoding.prepareConsole();
+        Runtime.getRuntime().addShutdownHook(new Thread(ConsoleEncoding::restoreConsole, "console-restore"));
+        PrintStream out = new PrintStream(System.out, true, ConsoleEncoding.outputCharset());
+        PrintStream err = new PrintStream(System.err, true, ConsoleEncoding.outputCharset());
 
         if (args.length > 0 && (args[0].equals("--help") || args[0].equals("-h"))) {
             out.println(GameOptions.usage(GameOptions.parse(new String[0])));

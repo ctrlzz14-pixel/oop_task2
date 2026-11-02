@@ -101,7 +101,11 @@ public final class HumanStrategy implements PlayerStrategy {
             String answer = ask("Номера карт для атаки (до " + limit + "), "
                     + COMMAND_END + " — закончить: ");
             if (answer.startsWith(COMMAND_END)) {
-                return Move.endAttack(attacker);
+                Move endAttack = Move.endAttack(attacker);
+                if (validate(endAttack, validator)) {
+                    return endAttack;
+                }
+                continue;
             }
             List<Card> cards = readCards(attacker, legal, answer);
             if (cards.isEmpty()) {
@@ -160,7 +164,7 @@ public final class HumanStrategy implements PlayerStrategy {
             }
             Card card = hand.get(index - 1);
             if (!legal.contains(card)) {
-                io.println("Карту " + card + " сейчас сыграть нельзя.");
+                io.println("Карту " + card.displayName() + " сейчас сыграть нельзя.");
                 return List.of();
             }
             if (!chosen.contains(card)) {
@@ -186,7 +190,7 @@ public final class HumanStrategy implements PlayerStrategy {
         for (int i = 0; i < hand.size(); i++) {
             Card card = hand.get(i);
             String mark = legal.contains(card) ? " " : "*";
-            io.println("  " + (i + 1) + ") " + card + mark);
+            io.println("  " + (i + 1) + ") " + card.displayName() + mark);
         }
         io.println("  (карты со знаком * сейчас сыграть нельзя)");
     }

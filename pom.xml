@@ -9,7 +9,10 @@
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Переводной дурак</name>
+    <!-- The name is kept in Latin letters: Maven prints it before the game
+         switches the console to UTF-8, and the console code page of a
+         Russian Windows is usually not able to show the Russian text. -->
+    <name>Durak</name>
     <description>
         Консольная реализация карточной игры «Переводной дурак» (вторая аттестация):
         механика подкидного дурака с переводом атаки на следующего игрока.
@@ -53,6 +56,14 @@
                             <mainClass>com.ctrlzz14.durak.Main</mainClass>
                         </manifest>
                     </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.4</version>
+                <configuration>
+                    <mainClass>com.ctrlzz14.durak.Main</mainClass>
                 </configuration>
             </plugin>
         </plugins>

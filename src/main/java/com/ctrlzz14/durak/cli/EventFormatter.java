@@ -44,7 +44,7 @@ public final class EventFormatter {
         }
         if (event instanceof TrumpChosenEvent trump) {
             return "Козырь: " + trump.trumpSuit().russianName()
-                    + (trump.isCardVisible() ? " (" + trump.trumpCard() + ")" : " (нижняя карта скрыта)");
+                    + (trump.isCardVisible() ? " (" + trump.trumpCard().displayName() + ")" : " (нижняя карта скрыта)");
         }
         if (event instanceof CardsDealtEvent dealt) {
             return "Раздача: " + dealt.hands().entrySet().stream()
@@ -55,8 +55,8 @@ public final class EventFormatter {
             return attack.attacker().name() + " атакует: " + formatCards(attack.cards());
         }
         if (event instanceof DefendEvent defend) {
-            return defend.defender().name() + " отбивается: " + defend.defenseCard()
-                    + " (от " + defend.attackedCard() + ")";
+            return defend.defender().name() + " отбивается: " + defend.defenseCard().displayName()
+                    + " (от " + defend.attackedCard().displayName() + ")";
         }
         if (event instanceof TransferEvent transfer) {
             return transfer.defender().name() + " переводит атаку на " + transfer.newDefender().name()
@@ -92,7 +92,7 @@ public final class EventFormatter {
         if (cards.isEmpty()) {
             return "—";
         }
-        return cards.stream().map(Card::toString).collect(Collectors.joining(", "));
+        return cards.stream().map(Card::displayName).collect(Collectors.joining(", "));
     }
 
     private String describeResult(GameEndedEvent ended) {

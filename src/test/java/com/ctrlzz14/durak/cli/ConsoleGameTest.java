@@ -107,10 +107,26 @@ class ConsoleGameTest {
         game.run();
 
         String text = output();
-        System.out.println("=== OUTPUT START ===");
-        System.out.println(text);
-        System.out.println("=== OUTPUT END ===");
         assertTrue(text.contains("Ваши карты"));
         assertTrue(text.contains("атакует"));
+    }
+
+    @Test
+    @DisplayName("нельзя закончить атаку, не выбросив ни одной карты")
+    void cannotEndAttackWithoutPlayingCards() {
+        GameEngine engine = GameEngine.start(GameRules.standard(), List.of("Вы", "Второй"), 42L);
+        Map<Player, PlayerStrategy> strategies = new LinkedHashMap<>();
+        for (Player player : engine.state().players()) {
+            strategies.put(player, player.name().equals("Вы")
+                    ? new HumanStrategy(io("конец\n1\n"), player.name())
+                    : new SimpleBotStrategy(player.name()));
+        }
+
+        ConsoleGame game = new ConsoleGame(engine, strategies, io(""));
+        game.run();
+
+        String text = output();
+        assertTrue(text.contains("Ход невозможен"), "незаконная команда объясняется игроку");
+        assertTrue(text.contains("атакует"), "после ошибки игрок может сыграть карту");
     }
 }

@@ -28,10 +28,24 @@ public final class ConsoleInput extends Reader {
     /**
      * Создаёт источник команд поверх стандартного ввода.
      *
+     * <p>Резервная кодировка берётся из кодовой страницы консоли: именно в ней
+     * терминал передаёт напечатанные игроком символы, если они не являются
+     * корректным UTF-8.</p>
+     *
      * @return источник команд
      */
     public static ConsoleInput system() {
-        return new ConsoleInput(System.in, platformCharset());
+        return system(ConsoleEncoding.inputCharset());
+    }
+
+    /**
+     * Создаёт источник команд поверх стандартного ввода.
+     *
+     * @param fallbackCharset кодировка, используемая, если байты не являются UTF-8
+     * @return источник команд
+     */
+    public static ConsoleInput system(Charset fallbackCharset) {
+        return new ConsoleInput(System.in, fallbackCharset);
     }
 
     /**

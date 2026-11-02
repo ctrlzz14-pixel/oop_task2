@@ -12,20 +12,22 @@ package com.ctrlzz14.durak.model;
 public enum Suit {
 
     /** Червовая масть (красная). */
-    HEARTS("♥", "Черви"),
+    HEARTS("♥", "Черви", "Червей"),
     /** Бубновая масть (красная). */
-    DIAMONDS("♦", "Бубны"),
+    DIAMONDS("♦", "Бубны", "Бубн"),
     /** Трефовая масть (чёрная). */
-    CLUBS("♣", "Трефы"),
+    CLUBS("♣", "Трефы", "Треф"),
     /** Пиковая масть (чёрная). */
-    SPADES("♠", "Пики");
+    SPADES("♠", "Пики", "Пик");
 
     private final String symbol;
     private final String russianName;
+    private final String russianNameGenitive;
 
-    Suit(String symbol, String russianName) {
+    Suit(String symbol, String russianName, String russianNameGenitive) {
         this.symbol = symbol;
         this.russianName = russianName;
+        this.russianNameGenitive = russianNameGenitive;
     }
 
     /**
@@ -44,6 +46,17 @@ public enum Suit {
      */
     public String russianName() {
         return russianName;
+    }
+
+    /**
+     * Возвращает русское название масти в родительном падеже.
+     *
+     * <p>Такая форма используется в названиях карт: «6 червей», «10 пик».</p>
+     *
+     * @return название масти в родительном падеже, например {@code "Червей"}
+     */
+    public String russianNameGenitive() {
+        return russianNameGenitive;
     }
 
     /**

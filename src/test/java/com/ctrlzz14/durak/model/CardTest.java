@@ -70,4 +70,13 @@ class CardTest {
         assertTrue(new Card(Rank.SEVEN, Suit.HEARTS).hasSameRank(new Card(Rank.SEVEN, Suit.CLUBS)));
         assertFalse(new Card(Rank.SEVEN, Suit.HEARTS).hasSameRank(new Card(Rank.EIGHT, Suit.HEARTS)));
     }
+
+    @Test
+    @DisplayName("называется словами без графических символов")
+    void displaysCardByWords() {
+        assertEquals("6 червей", new Card(Rank.SIX, Suit.HEARTS).displayName());
+        assertEquals("10 пик", new Card(Rank.TEN, Suit.SPADES).displayName());
+        assertEquals("Д бубн", new Card(Rank.QUEEN, Suit.DIAMONDS).displayName());
+        assertEquals("К треф", new Card(Rank.KING, Suit.CLUBS).displayName());
+    }
 }
