@@ -54,6 +54,7 @@ public final class GameEngine {
     private final GameRandom random;
     private final MoveValidator validator;
     private final GameJournal journal = new GameJournal();
+    private final List<Move> moves = new ArrayList<>();
 
     /**
      * Создаёт движок для подготовленного состояния партии.
@@ -132,13 +133,15 @@ public final class GameEngine {
      */
     public List<GameEvent> apply(Move move) {
         validator.validate(move);
-        return switch (move.type()) {
+        List<GameEvent> events = switch (move.type()) {
             case ATTACK -> applyAttack(move.player(), move.cards());
             case DEFEND -> applyDefend(move.player(), move.cards().get(0));
             case TAKE -> applyTake(move.player());
             case END_ATTACK -> applyEndAttack(move.player());
             case TRANSFER -> applyTransfer(move.player(), move.cards());
         };
+        moves.add(move);
+        return events;
     }
 
     /**
@@ -226,6 +229,15 @@ public final class GameEngine {
      */
     public GameJournal journal() {
         return journal;
+    }
+
+    /**
+     * Возвращает успешно применённые ходы в порядке выполнения.
+     *
+     * @return неизменяемый список ходов
+     */
+    public List<Move> moves() {
+        return List.copyOf(moves);
     }
 
     /**

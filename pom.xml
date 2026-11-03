@@ -14,8 +14,8 @@
          Russian Windows is usually not able to show the Russian text. -->
     <name>Durak</name>
     <description>
-        Консольная реализация карточной игры «Переводной дурак» (вторая аттестация):
-        механика подкидного дурака с переводом атаки на следующего игрока.
+        Консольная реализация карточной игры «Переводной дурак»:
+        игровая механика, сохранение партий в JSON, турниры ботов и статистика.
     </description>
 
     <properties>
@@ -23,9 +23,15 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>17</maven.compiler.release>
         <junit.version>5.14.0</junit.version>
+        <jackson.version>2.18.2</jackson.version>
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
