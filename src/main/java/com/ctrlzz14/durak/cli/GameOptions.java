@@ -23,13 +23,31 @@ import java.util.Locale;
  * @param trumpMode режим козыря
  * @param seed зерно генератора случайных величин
  * @param names имена игроков, заданные пользователем
+ * @param tournamentGames число партий турнира; {@code 0} — обычная партия
+ * @param parallel запускать турнир параллельно
+ * @param loadPath путь к сохранённой партии
+ * @param savePath путь для сохранения партии
+ * @param replayPath путь к журналу для воспроизведения
  */
-public record GameOptions(int playerCount, int humanCount, TrumpMode trumpMode, long seed, List<String> names) {
+public record GameOptions(
+        int playerCount,
+        int humanCount,
+        TrumpMode trumpMode,
+        long seed,
+        List<String> names,
+        int tournamentGames,
+        boolean parallel,
+        String loadPath,
+        String savePath,
+        String replayPath
+) {
 
     /** Значение по умолчанию для количества игроков. */
     public static final int DEFAULT_PLAYER_COUNT = 3;
     /** Максимальное количество игроков. */
     public static final int MAX_PLAYER_COUNT = 5;
+    /** Максимальное число партий турнира. */
+    public static final int MAX_TOURNAMENT_GAMES = 10_000;
 
     /**
      * Разбирает аргументы командной строки.
@@ -44,8 +62,17 @@ public record GameOptions(int playerCount, int humanCount, TrumpMode trumpMode, 
         TrumpMode trumpMode = TrumpMode.OPEN;
         long seed = System.currentTimeMillis();
         List<String> names = List.of();
+        int tournamentGames = 0;
+        boolean parallel = false;
+        String loadPath = null;
+        String savePath = null;
+        String replayPath = null;
 
         for (String arg : args) {
+            if (arg.equals("--parallel")) {
+                parallel = true;
+                continue;
+            }
             if (!arg.startsWith("--")) {
                 throw new IllegalArgumentException("Неизвестный аргумент: " + arg);
             }
@@ -61,6 +88,11 @@ public record GameOptions(int playerCount, int humanCount, TrumpMode trumpMode, 
                 case "trump" -> trumpMode = parseTrump(value);
                 case "seed" -> seed = parseLong(value, "seed");
                 case "names" -> names = parseNames(value);
+                case "tournament" -> tournamentGames = parseInt(value, "tournament");
+                case "parallel" -> parallel = parseBoolean(value, "parallel");
+                case "load" -> loadPath = parsePath(value, "load");
+                case "save" -> savePath = parsePath(value, "save");
+                case "replay" -> replayPath = parsePath(value, "replay");
                 default -> throw new IllegalArgumentException("Неизвестный параметр: --" + key);
             }
         }
@@ -77,7 +109,14 @@ public record GameOptions(int playerCount, int humanCount, TrumpMode trumpMode, 
         if (names.size() > playerCount) {
             throw new IllegalArgumentException("Имён больше, чем игроков в партии");
         }
-        return new GameOptions(playerCount, humanCount, trumpMode, seed, names);
+        if (tournamentGames < 0 || tournamentGames > MAX_TOURNAMENT_GAMES) {
+            throw new IllegalArgumentException("Число партий турнира должно быть от 1 до " + MAX_TOURNAMENT_GAMES);
+        }
+        if (loadPath != null && replayPath != null) {
+            throw new IllegalArgumentException("Нельзя одновременно загрузить партию и воспроизвести журнал");
+        }
+        return new GameOptions(playerCount, humanCount, trumpMode, seed, names,
+                tournamentGames, parallel, loadPath, savePath, replayPath);
     }
 
     /**
@@ -118,6 +157,11 @@ public record GameOptions(int playerCount, int humanCount, TrumpMode trumpMode, 
                   --trump=open|closed  режим козыря (по умолчанию open)
                   --seed=N     зерно генератора случайных величин
                   --names=A,B  имена игроков через запятую
+                  --tournament=N  провести турнир из N партий ботов
+                  --parallel   запустить турнир в несколько потоков
+                  --load=FILE  загрузить сохранённую партию
+                  --save=FILE  сохранить партию после завершения
+                  --replay=FILE  воспроизвести партию по журналу
                 Текущие параметры: игроков %d, людей %d, козырь %s, зерно %d""".formatted(
                 MAX_PLAYER_COUNT, DEFAULT_PLAYER_COUNT, options.playerCount(), options.humanCount(),
                 options.trumpMode(), options.seed());
@@ -145,6 +189,22 @@ public record GameOptions(int playerCount, int humanCount, TrumpMode trumpMode, 
             case "closed", "закрытый" -> TrumpMode.CLOSED;
             default -> throw new IllegalArgumentException("Параметр --trump должен быть open или closed, получено: " + value);
         };
+    }
+
+    private static boolean parseBoolean(String value, String key) {
+        return switch (value.toLowerCase(Locale.ROOT)) {
+            case "true", "1", "yes", "да" -> true;
+            case "false", "0", "no", "нет" -> false;
+            default -> throw new IllegalArgumentException(
+                    "Параметр --" + key + " должен быть true или false, получено: " + value);
+        };
+    }
+
+    private static String parsePath(String value, String key) {
+        if (value.isEmpty()) {
+            throw new IllegalArgumentException("Параметр --" + key + " не должен быть пустым");
+        }
+        return value;
     }
 
     private static List<String> parseNames(String value) {
