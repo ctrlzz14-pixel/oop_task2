@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Статистика турнира, вычисленная с помощью Stream API.
@@ -37,12 +38,19 @@ public record TournamentStats(
      */
     public static TournamentStats from(List<GameOutcome> outcomes) {
         List<GameOutcome> games = List.copyOf(outcomes);
-        Map<String, Long> wins = games.stream()
-                .flatMap(outcome -> outcome.winners().stream())
-                .collect(Collectors.groupingBy(name -> name, LinkedHashMap::new, Collectors.counting()));
-        Map<String, Long> losses = games.stream()
-                .flatMap(outcome -> outcome.losers().stream())
-                .collect(Collectors.groupingBy(name -> name, LinkedHashMap::new, Collectors.counting()));
+        List<String> names = games.stream()
+                .flatMap(outcome -> Stream.concat(
+                        outcome.winners().stream(),
+                        outcome.losers().stream()))
+                .distinct()
+                .sorted()
+                .toList();
+        Map<String, Long> wins = emptyCounters(names);
+        Map<String, Long> losses = emptyCounters(names);
+        for (GameOutcome game : games) {
+            game.winners().forEach(name -> wins.merge(name, 1L, Long::sum));
+            game.losers().forEach(name -> losses.merge(name, 1L, Long::sum));
+        }
         Map<String, Double> winRates = wins.entrySet().stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
@@ -89,6 +97,12 @@ public record TournamentStats(
                 .collect(Collectors.joining(", "));
         report.append(reasons.isEmpty() ? "нет партий" : reasons);
         return report.toString();
+    }
+
+    private static Map<String, Long> emptyCounters(List<String> names) {
+        Map<String, Long> counters = new LinkedHashMap<>();
+        names.forEach(name -> counters.put(name, 0L));
+        return counters;
     }
 
     private static String endReasonName(EndReason reason) {

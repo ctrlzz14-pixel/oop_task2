@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -104,6 +105,58 @@ class GameOptionsTest {
     }
 
     @Test
+    @DisplayName("параметры турнира и файлов разбираются")
+    void tournamentAndFilesAreParsed() {
+        GameOptions options = GameOptions.parse(new String[]{
+                "--tournament=12", "--parallel", "--load=in.json", "--save=out.json"});
+
+        assertEquals(12, options.tournamentGames());
+        assertTrue(options.parallel());
+        assertEquals("in.json", options.loadPath());
+        assertEquals("out.json", options.savePath());
+        assertNull(options.replayPath());
+    }
+
+    @Test
+    @DisplayName("параметр --parallel может быть логическим значением")
+    void parallelAcceptsBoolean() {
+        GameOptions options = GameOptions.parse(new String[]{"--parallel=false"});
+
+        assertEquals(false, options.parallel());
+    }
+
+    @Test
+    @DisplayName("параметр replay разбирается")
+    void replayIsParsed() {
+        GameOptions options = GameOptions.parse(new String[]{"--replay=game.json"});
+
+        assertEquals("game.json", options.replayPath());
+        assertNull(options.loadPath());
+    }
+
+    @Test
+    @DisplayName("нельзя одновременно загрузить и воспроизвести партию")
+    void loadAndReplayConflict() {
+        assertThrows(IllegalArgumentException.class,
+                () -> GameOptions.parse(new String[]{"--load=in.json", "--replay=in.json"}));
+    }
+
+    @Test
+    @DisplayName("некорректное число партий турнира отвергается")
+    void wrongTournamentGamesRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> GameOptions.parse(new String[]{"--tournament=-1"}));
+        assertThrows(IllegalArgumentException.class,
+                () -> GameOptions.parse(new String[]{"--tournament=10001"}));
+    }
+
+    @Test
+    @DisplayName("пустой путь к файлу отвергается")
+    void emptyPathRejected() {
+        assertThrows(IllegalArgumentException.class, () -> GameOptions.parse(new String[]{"--save="}));
+    }
+
+    @Test
     @DisplayName("справка содержит описание параметров")
     void usageDescribesParameters() {
         String usage = GameOptions.usage(GameOptions.parse(new String[0]));
@@ -111,5 +164,7 @@ class GameOptionsTest {
         assertTrue(usage.contains("--players"));
         assertTrue(usage.contains("--seed"));
         assertTrue(usage.contains("--trump"));
+        assertTrue(usage.contains("--tournament"));
+        assertTrue(usage.contains("--replay"));
     }
 }
